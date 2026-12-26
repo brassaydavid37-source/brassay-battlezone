@@ -13,6 +13,7 @@ A free, open-source Godot 4 starter project for a grounded, realistic 3D battle-
 - Third-person player movement and camera.
 - Four simple AI opponents (five combatants total).
 - Basic health, damage, elimination and match state.
+- 30-round magazine, reserve ammunition, timed reload and mobile reload button.
 - On-screen FIRE button, virtual movement joystick and swipe camera aiming foundation.
 
 ## Important status
@@ -25,8 +26,8 @@ This is an **offline prototype foundation**, not a finished online multiplayer g
 
 ## Controls
 - Keyboard: WASD movement and fire action.
-- Mobile: hold and drag the lower-left virtual joystick to move; drag the right side of the screen to aim; tap FIRE to shoot.
-- Keyboard: WASD movement; left mouse button fires.
+- Mobile: hold and drag the lower-left virtual joystick to move; drag the right side of the screen to aim; tap FIRE to shoot and RELOAD to refill the magazine.
+- Keyboard: WASD movement, left mouse button fires, and R reloads.
 - Touch controls are an early prototype and still require testing on real Android and iPhone devices.
 
 ## Planned progression
