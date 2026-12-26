@@ -1,0 +1,51 @@
+name: Build BRASSAY BATTLEZONE Android test APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: battlezone-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out game source
+        uses: actions/checkout@v4
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform and build tools
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Godot 4.3 and export templates
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.3-stable
+          export-templates: true
+      - name: Import and validate project
+        run: godot --headless --editor --path . --quit
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/BRASSAY_BATTLEZONE-debug.apk
+      - name: Verify APK
+        run: test -s build/BRASSAY_BATTLEZONE-debug.apk
+      - name: Upload Android test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRASSAY-BATTLEZONE-Android-debug
+          path: build/BRASSAY_BATTLEZONE-debug.apk
+          if-no-files-found: error
+          retention-days: 14
