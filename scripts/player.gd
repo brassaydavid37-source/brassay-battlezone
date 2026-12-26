@@ -8,6 +8,10 @@ const MAX_HEALTH := 100
 var current_health := MAX_HEALTH
 var fire_cooldown := 0.0
 var camera: Camera3D
+var camera_pivot: Node3D
+var left_leg: MeshInstance3D
+var right_leg: MeshInstance3D
+var walk_clock := 0.0
 
 func _ready() -> void:
 	_build_character()
@@ -16,15 +20,22 @@ func _build_character() -> void:
 	var suit := _material(Color(0.20, 0.24, 0.16), 0.0)
 	var armor := _material(Color(0.38, 0.36, 0.27), 0.05)
 	var visor := _material(Color(0.10, 0.12, 0.11), 0.05)
+	var weapon_metal := _material(Color(0.12, 0.13, 0.12), 0.25)
+	var weapon_grip := _material(Color(0.16, 0.14, 0.11), 0.0)
 	_add_capsule("Torso", Vector3(0, 1.05, 0), 0.72, 0.48, suit)
 	_add_sphere("Head", Vector3(0, 1.78, 0), 0.27, armor)
 	_add_box("ChestArmor", Vector3(0, 1.18, -0.22), Vector3(0.55, 0.42, 0.12), armor)
 	_add_box("Visor", Vector3(0, 1.82, -0.235), Vector3(0.34, 0.12, 0.08), visor)
 	_add_capsule("LeftArm", Vector3(-0.42, 1.05, 0), 0.62, 0.14, suit)
 	_add_capsule("RightArm", Vector3(0.42, 1.05, 0), 0.62, 0.14, suit)
-	_add_capsule("LeftLeg", Vector3(-0.17, 0.38, 0), 0.76, 0.17, suit)
-	_add_capsule("RightLeg", Vector3(0.17, 0.38, 0), 0.76, 0.17, suit)
-	_add_box("Backpack", Vector3(0, 1.12, 0.28), Vector3(0.48, 0.58, 0.24), _material(Color(0.035, 0.07, 0.09), 0.45))
+	left_leg = _add_capsule("LeftLeg", Vector3(-0.17, 0.38, 0), 0.76, 0.17, suit)
+	right_leg = _add_capsule("RightLeg", Vector3(0.17, 0.38, 0), 0.76, 0.17, suit)
+	_add_box("Backpack", Vector3(0, 1.12, 0.28), Vector3(0.48, 0.58, 0.24), _material(Color(0.16, 0.17, 0.13), 0.0))
+	_add_box("RifleReceiver", Vector3(0.34, 1.18, -0.48), Vector3(0.16, 0.16, 0.72), weapon_metal)
+	_add_box("RifleBarrel", Vector3(0.34, 1.18, -0.91), Vector3(0.055, 0.055, 0.42), weapon_metal)
+	_add_box("RifleStock", Vector3(0.34, 1.18, -0.08), Vector3(0.12, 0.13, 0.28), weapon_grip)
+	_add_box("RifleGrip", Vector3(0.34, 1.02, -0.42), Vector3(0.09, 0.22, 0.11), weapon_grip)
+	_add_box("RifleSight", Vector3(0.34, 1.29, -0.47), Vector3(0.06, 0.08, 0.08), weapon_metal)
 	var hitbox := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.height = 1.9
@@ -33,15 +44,15 @@ func _build_character() -> void:
 	hitbox.position.y = 0.95
 	add_child(hitbox)
 
-	var pivot := Node3D.new()
-	pivot.position = Vector3(0, 1.5, 0)
-	add_child(pivot)
+	camera_pivot = Node3D.new()
+	camera_pivot.position = Vector3(0, 1.5, 0)
+	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 2.8, 6.5)
 	camera.rotation_degrees.x = -17
 	camera.current = true
 	camera.fov = 75
-	pivot.add_child(camera)
+	camera_pivot.add_child(camera)
 
 func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -51,7 +62,7 @@ func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> S
 
 	return m
 
-func _add_capsule(label: String, pos: Vector3, height: float, radius: float, mat: Material) -> void:
+func _add_capsule(label: String, pos: Vector3, height: float, radius: float, mat: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label
 	var mesh := CapsuleMesh.new()
@@ -61,6 +72,7 @@ func _add_capsule(label: String, pos: Vector3, height: float, radius: float, mat
 	node.material_override = mat
 	node.position = pos
 	add_child(node)
+	return node
 
 func _add_sphere(label: String, pos: Vector3, radius: float, mat: Material) -> void:
 	var node := MeshInstance3D.new()
@@ -91,10 +103,15 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 0.1:
 		direction = direction.normalized()
+		walk_clock += delta * 10.0
+		left_leg.rotation.x = sin(walk_clock) * 0.48
+		right_leg.rotation.x = -sin(walk_clock) * 0.48
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
 	else:
+		left_leg.rotation.x = move_toward(left_leg.rotation.x, 0.0, delta * 3.0)
+		right_leg.rotation.x = move_toward(right_leg.rotation.x, 0.0, delta * 3.0)
 		velocity.x = move_toward(velocity.x, 0, SPEED * delta * 5.0)
 		velocity.z = move_toward(velocity.z, 0, SPEED * delta * 5.0)
 	if not is_on_floor():
@@ -125,3 +142,11 @@ func take_damage(amount: int) -> void:
 	if current_health == 0:
 		eliminated.emit(self)
 		queue_free()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:
+		camera_pivot.rotation.y -= event.relative.x * 0.004
+		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		camera_pivot.rotation.y -= event.relative.x * 0.003
+		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
