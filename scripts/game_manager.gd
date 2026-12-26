@@ -15,9 +15,11 @@ var pickup_button: Button
 var pickup_hint: Label
 var weapon_pickups: Array[Node3D] = []
 var nearby_pickup: Node3D
+var server_address_input: LineEdit
 
 func _ready() -> void:
 	randomize()
+	NetworkSession.connection_status_changed.connect(_on_network_status_changed)
 	_build_arena()
 	_spawn_weapon_pickups()
 	_build_hud()
@@ -252,6 +254,16 @@ func _build_hud() -> void:
 	weapon_label.add_theme_font_size_override("font_size", 16)
 	weapon_label.add_theme_color_override("font_color", Color(0.82, 0.85, 0.78))
 	column.add_child(weapon_label)
+	server_address_input = LineEdit.new()
+	server_address_input.placeholder_text = "SERVER IP / HOSTNAME"
+	server_address_input.custom_minimum_size = Vector2(220, 42)
+	server_address_input.text = "127.0.0.1"
+	column.add_child(server_address_input)
+	var connect_button := Button.new()
+	connect_button.text = "JOIN ONLINE MATCH"
+	connect_button.custom_minimum_size = Vector2(220, 44)
+	column.add_child(connect_button)
+	connect_button.pressed.connect(_join_online_match)
 	var reload_button := Button.new()
 	reload_button.text = "RELOAD"
 	reload_button.custom_minimum_size = Vector2(112, 58)
@@ -377,6 +389,22 @@ func _spawn_player() -> void:
 	player.eliminated.connect(_on_fighter_eliminated)
 	if is_instance_valid(mobile_joystick):
 		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
+
+
+func _join_online_match() -> void:
+	var address := server_address_input.text.strip_edges() if is_instance_valid(server_address_input) else ""
+	var error := NetworkSession.connect_to_match(address, "Operator")
+	if error != OK:
+		status_label.text = "CONNECTION ERROR: %s" % error_string(error)
+	else:
+		status_label.text = "CONNECTING TO MATCH..."
+
+func _on_network_status_changed(is_connected: bool, message: String) -> void:
+	status_label.text = "ONLINE: " + message if is_connected else "NETWORK: " + message
+	if is_connected:
+		for child in get_children():
+			if child.name.begins_with("Opponent_"):
+				child.queue_free()
 
 func _spawn_bots() -> void:
 	var spots := [Vector3(12, 1, 10), Vector3(-14, 1, 8), Vector3(10, 1, -16), Vector3(-18, 1, -12)]
