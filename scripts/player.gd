@@ -182,6 +182,11 @@ func current_weapon() -> Dictionary:
 		return {"name": "Starter Rifle", "class": "Assault Rifle", "damage": 25, "fire_interval": 0.35, "magazine": 30, "reserve": 90, "range": 70.0}
 	return weapon_list[current_weapon_index]
 
+func pickup_weapon(index: int) -> void:
+	if index < 0 or index >= weapon_list.size() or is_reloading:
+		return
+	_equip_weapon(index)
+
 func switch_weapon(step: int) -> void:
 	if weapon_list.is_empty() or is_reloading:
 		return
