@@ -20,6 +20,7 @@ var server_address_input: LineEdit
 func _ready() -> void:
 	randomize()
 	NetworkSession.connection_status_changed.connect(_on_network_status_changed)
+	NetworkSession.match_snapshot_received.connect(_on_match_snapshot_received)
 	_build_arena()
 	_spawn_weapon_pickups()
 	_build_hud()
@@ -398,6 +399,15 @@ func _join_online_match() -> void:
 		status_label.text = "CONNECTION ERROR: %s" % error_string(error)
 	else:
 		status_label.text = "CONNECTING TO MATCH..."
+
+func _on_match_snapshot_received(snapshot: Dictionary) -> void:
+	var alive_count := 0
+	for player_data in snapshot.values():
+		if bool(player_data.get("alive", true)):
+			alive_count += 1
+	fighters_left = alive_count
+	if is_instance_valid(status_label):
+		status_label.text = "ONLINE MATCH  •  ALIVE: %d / 5" % alive_count
 
 func _on_network_status_changed(is_connected: bool, message: String) -> void:
 	status_label.text = "ONLINE: " + message if is_connected else "NETWORK: " + message
