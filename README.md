@@ -1,6 +1,12 @@
 # BRASSAY STUDIOS: BATTLEZONE
 
-A free, open-source Godot 4 starter project for a mobile-first 3D battle-royale prototype.
+A free, open-source Godot 4 starter project for a grounded, realistic 3D battle-royale prototype.
+
+## Visual direction
+- Natural outdoor battlefield with dusty ground, grassland tones, concrete cover and an abandoned outpost.
+- Tactical field clothing in muted olive, sand and charcoal colors.
+- Daylight, natural shadows and a realistic military-game presentation.
+- No neon sci-fi arena, glowing armor, holograms or robot-like character styling.
 
 ## Current milestone
 - 3D arena generated at runtime.
@@ -18,14 +24,16 @@ This is an **offline prototype foundation**, not a finished online multiplayer g
 3. Run the main scene.
 
 ## Controls
-- Keyboard: WASD move, mouse aim, left mouse button fire.
-- Mobile: use the on-screen joystick and FIRE button.
+- Keyboard: WASD movement and fire action.
+- Prototype: on-screen FIRE button.
+- Full mobile joystick, touch aiming and mobile export still need implementation and testing.
 
 ## Planned progression
-1. Playable local five-combatant prototype.
-2. Mobile controls and performance testing.
-3. Online multiplayer with a dedicated authoritative server.
-4. Accounts, progression, free coins and cosmetics.
-5. Secure diamond purchases only after payment-provider verification.
+1. Validate and test the local five-combatant prototype.
+2. Add complete mobile movement, aiming and performance testing.
+3. Add detailed character assets, animations, weapons and environment art.
+4. Build online multiplayer with a dedicated authoritative server.
+5. Add accounts, progression, free coins and cosmetics.
+6. Add secure diamond purchases only after payment-provider verification.
 
 The project is intended to remain free to develop with Godot. Public online hosting and payment processing may still have operating costs.
