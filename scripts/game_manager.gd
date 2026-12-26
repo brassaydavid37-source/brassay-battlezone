@@ -302,3 +302,4 @@ func _update_hud() -> void:
 	if is_instance_valid(player):
 		health_label.text = "HEALTH: %d" % player.current_health
 		ammo_label.text = "AMMO: %02d / %03d" % [player.magazine_ammo, player.reserve_ammo]
+		weapon_label.text = "%s  •  %s  •  %s" % [player.current_weapon().get("name", "Weapon"), player.current_weapon().get("class", ""), player.current_weapon().get("rarity", "")]
