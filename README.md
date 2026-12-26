@@ -16,6 +16,8 @@ A free, open-source Godot 4 starter project for a grounded, realistic 3D battle-
 - Data-driven catalogue of 110 fictional weapon variants across 22 broad global weapon classes.
 - Weapon-specific fictional damage, fire interval, magazine size, reserve ammo and range balance values.
 - Mobile weapon previous/next controls, current weapon name/class/rarity HUD, and weapon switching.
+- Twelve physical weapon pickup stations distributed around the battlefield, with distinct low-poly 3D silhouettes for rifles, shotguns, pistols and launcher-style classes.
+- Proximity detection, nearby weapon name prompt, and a mobile PICK UP action that equips the selected catalogue entry.
 - Per-weapon magazine and reserve ammunition with timed reload.
 - On-screen FIRE button, virtual movement joystick and swipe camera aiming foundation.
 
