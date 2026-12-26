@@ -137,7 +137,7 @@ func submit_movement(input_vector: Vector2) -> void:
 	players[sender]["input"] = input_vector.limit_length(1.0)
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_fire() -> void:
+func request_fire(aim_direction: Vector3) -> void:
 	if not server_mode:
 		return
 	var sender := multiplayer.get_remote_sender_id()
