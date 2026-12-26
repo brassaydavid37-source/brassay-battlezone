@@ -31,7 +31,7 @@ Do not advertise live multiplayer or sell diamonds until the server, account and
 2. Import this repository by opening the folder containing `project.godot`.
 3. Run `scenes/main.tscn` to test the current offline prototype.
 
-The repository CI checks that Godot can import and parse the project. A dedicated ENet server scene is included as an early multiplayer foundation; it is not yet a production service or a completed playable network match. No browser game is published and no signed mobile release is produced.
+The repository CI checks that Godot can import and parse the project. The shared NetworkSession autoload now provides the same RPC endpoint on clients and the dedicated server. Start the headless prototype server with `godot --headless --path . res://scenes/server.tscn -- --server --port=2456`. This is still an early networking foundation, not a production service or a completed playable network match. No browser game is published and no signed mobile release is produced.
 
 ## Controls
 
