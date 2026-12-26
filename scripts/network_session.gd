@@ -14,6 +14,7 @@ const MAX_HEALTH := 100
 const FIRE_INTERVAL := 0.22
 const FIRE_RANGE := 70.0
 const FIRE_DAMAGE := 25
+const RESPAWN_DELAY := 6.0
 
 var peer: ENetMultiplayerPeer
 var connected := false
@@ -85,7 +86,7 @@ func send_movement(direction: Vector2) -> void:
 	if connected:
 		rpc_id(1, "submit_movement", direction.limit_length(1.0))
 
-func request_fire() -> void:
+func request_fire(aim_direction: Vector3) -> void:
 	if connected:
 		rpc_id(1, "request_fire")
 
@@ -115,6 +116,8 @@ func register_player(display_name: String) -> void:
 	players[sender] = {
 		"name": safe_name,
 		"position": spawn,
+		"spawn_position": spawn,
+		"dead_since": 0.0,
 		"input": Vector2.ZERO,
 		"health": MAX_HEALTH,
 		"alive": true,
@@ -144,22 +147,30 @@ func request_fire() -> void:
 	if now - float(players[sender]["last_fire"]) < FIRE_INTERVAL:
 		return
 	players[sender]["last_fire"] = now
-	var shooter_pos: Vector3 = players[sender]["position"]
+	var shooter_pos: Vector3 = players[sender]["position"] + Vector3.UP * 1.0
+	var aim := aim_direction.normalized()
+	if aim.length_squared() < 0.5:
+		return
 	var nearest_id := 0
-	var nearest_distance := FIRE_RANGE
+	var nearest_projection := FIRE_RANGE
 	for id in players:
 		if id == sender or not players[id]["alive"]:
 			continue
-		var distance: float = shooter_pos.distance_to(players[id]["position"])
-		if distance < nearest_distance:
-			nearest_distance = distance
+		var target_pos: Vector3 = players[id]["position"] + Vector3.UP * 1.0
+		var offset: Vector3 = target_pos - shooter_pos
+		var projection := offset.dot(aim)
+		if projection <= 0.0 or projection > nearest_projection:
+			continue
+		var miss_distance := (offset - aim * projection).length()
+		if miss_distance <= 1.8:
+			nearest_projection = projection
 			nearest_id = id
-	# Server-side prototype hit selection. Production still needs aim raycasts,
-	# obstruction checks, weapon rules, authentication and anti-cheat validation.
+	# Server validates the aim corridor and range. World obstruction checks remain a later step.
 	if nearest_id != 0:
 		players[nearest_id]["health"] = maxi(0, int(players[nearest_id]["health"]) - FIRE_DAMAGE)
 		if players[nearest_id]["health"] == 0:
 			players[nearest_id]["alive"] = false
+			players[nearest_id]["dead_since"] = now
 	_broadcast_snapshot()
 
 func _physics_process(delta: float) -> void:
@@ -171,6 +182,12 @@ func _physics_process(delta: float) -> void:
 		tick_accumulator -= step
 		for id in players:
 			if not players[id]["alive"]:
+				if Time.get_ticks_msec() / 1000.0 - float(players[id]["dead_since"]) >= RESPAWN_DELAY:
+					players[id]["alive"] = true
+					players[id]["health"] = MAX_HEALTH
+					players[id]["position"] = players[id]["spawn_position"]
+					players[id]["input"] = Vector2.ZERO
+					players[id]["dead_since"] = 0.0
 				continue
 			var direction: Vector2 = players[id]["input"]
 			var position: Vector3 = players[id]["position"]
