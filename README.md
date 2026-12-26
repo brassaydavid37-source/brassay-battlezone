@@ -7,7 +7,7 @@ A free, open-source Godot 4 starter project for a mobile-first 3D battle-royale 
 - Third-person player movement and camera.
 - Four simple AI opponents (five combatants total).
 - Basic health, damage, elimination and match state.
-- Touch-friendly on-screen movement and fire controls, plus keyboard controls for desktop testing.
+- On-screen FIRE button and keyboard movement controls for the first prototype.
 
 ## Important status
 This is an **offline prototype foundation**, not a finished online multiplayer game. Online matchmaking, authoritative multiplayer servers, anti-cheat, account systems, diamond purchases, and production-ready mobile builds are not implemented yet. Do not sell diamonds or promise online play until payment verification and server-side game logic are implemented and tested.
