@@ -119,6 +119,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("reload"):
 		reload()
 	var input_vector := mobile_move_vector if mobile_move_vector.length() > 0.08 else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if NetworkSession.connected:
+		NetworkSession.send_movement(input_vector)
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 0.1:
 		direction = direction.normalized()
@@ -153,6 +155,9 @@ func fire() -> void:
 	magazine_ammo -= 1
 	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
 	fire_cooldown = float(current_weapon().get("fire_interval", 0.35))
+	if NetworkSession.connected:
+		NetworkSession.request_fire()
+		return
 	var from := camera.global_position
 	var forward := -camera.global_transform.basis.z
 	var shot_range := float(current_weapon().get("range", 70.0))
