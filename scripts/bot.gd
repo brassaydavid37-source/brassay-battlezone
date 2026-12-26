@@ -10,7 +10,7 @@ var wander_direction := Vector3.ZERO
 
 func _ready() -> void:
 	var palette := [Color(0.34, 0.37, 0.25), Color(0.42, 0.34, 0.23), Color(0.24, 0.27, 0.25), Color(0.39, 0.39, 0.32)]
-	var accent := palette[randi() % palette.size()]
+	var accent: Color = palette[randi() % palette.size()]
 	var suit := _material(accent.darkened(0.35))
 	var armor := _material(accent, 0.05)
 	_add_capsule(Vector3(0, 1.05, 0), 0.72, 0.48, suit)
