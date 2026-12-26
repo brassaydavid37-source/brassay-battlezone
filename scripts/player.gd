@@ -2,10 +2,17 @@ extends CharacterBody3D
 
 signal health_changed(value: int)
 signal eliminated(fighter: Node)
+signal ammo_changed(magazine: int, reserve: int, reloading: bool)
 
 const SPEED := 8.0
 const MAX_HEALTH := 100
+const MAGAZINE_SIZE := 30
+const RELOAD_DURATION := 1.6
 var current_health := MAX_HEALTH
+var magazine_ammo := MAGAZINE_SIZE
+var reserve_ammo := 90
+var reload_timer := 0.0
+var is_reloading := false
 var fire_cooldown := 0.0
 var camera: Camera3D
 var camera_pivot: Node3D
@@ -100,6 +107,12 @@ func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	if is_reloading:
+		reload_timer = maxf(0.0, reload_timer - delta)
+		if reload_timer <= 0.0:
+			_finish_reload()
+	if Input.is_action_just_pressed("reload"):
+		reload()
 	var input_vector := mobile_move_vector if mobile_move_vector.length() > 0.08 else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 0.1:
@@ -127,8 +140,13 @@ func set_mobile_move_vector(value: Vector2) -> void:
 	mobile_move_vector = value.limit_length(1.0)
 
 func fire() -> void:
-	if fire_cooldown > 0.0 or current_health <= 0:
+	if fire_cooldown > 0.0 or current_health <= 0 or is_reloading:
 		return
+	if magazine_ammo <= 0:
+		reload()
+		return
+	magazine_ammo -= 1
+	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
 	fire_cooldown = 0.35
 	var from := camera.global_position
 	var forward := -camera.global_transform.basis.z
@@ -137,6 +155,21 @@ func fire() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit and hit.collider.has_method("take_damage"):
 		hit.collider.take_damage(25)
+
+func reload() -> void:
+	if is_reloading or magazine_ammo >= MAGAZINE_SIZE or reserve_ammo <= 0 or current_health <= 0:
+		return
+	is_reloading = true
+	reload_timer = RELOAD_DURATION
+	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
+
+func _finish_reload() -> void:
+	var needed := MAGAZINE_SIZE - magazine_ammo
+	var loaded := mini(needed, reserve_ammo)
+	magazine_ammo += loaded
+	reserve_ammo -= loaded
+	is_reloading = false
+	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
 
 func take_damage(amount: int) -> void:
 	if current_health <= 0:
