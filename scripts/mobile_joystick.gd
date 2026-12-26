@@ -8,6 +8,7 @@ var knob_offset := Vector2.ZERO
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(168, 168)
+	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	queue_redraw()
 
