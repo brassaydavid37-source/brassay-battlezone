@@ -12,6 +12,7 @@ var camera_pivot: Node3D
 var left_leg: MeshInstance3D
 var right_leg: MeshInstance3D
 var walk_clock := 0.0
+var mobile_move_vector := Vector2.ZERO
 
 func _ready() -> void:
 	_build_character()
@@ -99,7 +100,7 @@ func _physics_process(delta: float) -> void:
 	if current_health <= 0:
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
-	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vector := mobile_move_vector if mobile_move_vector.length() > 0.08 else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 0.1:
 		direction = direction.normalized()
@@ -121,6 +122,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if Input.is_action_just_pressed("fire"):
 		fire()
+
+func set_mobile_move_vector(value: Vector2) -> void:
+	mobile_move_vector = value.limit_length(1.0)
 
 func fire() -> void:
 	if fire_cooldown > 0.0 or current_health <= 0:
@@ -144,7 +148,7 @@ func take_damage(amount: int) -> void:
 		queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
+	if event is InputEventScreenDrag and event.position.x >= get_viewport().get_visible_rect().size.x * 0.38:
 		camera_pivot.rotation.y -= event.relative.x * 0.004
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
