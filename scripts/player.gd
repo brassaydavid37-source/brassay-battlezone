@@ -131,6 +131,8 @@ func _physics_process(delta: float) -> void:
 			_finish_reload()
 	if Input.is_action_just_pressed("reload"):
 		reload()
+	if Input.is_action_just_pressed("fire"):
+		fire()
 	var input_vector := mobile_move_vector if mobile_move_vector.length() > 0.08 else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if NetworkSession.connected:
 		NetworkSession.send_movement(input_vector)
@@ -155,8 +157,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0
 	move_and_slide()
-	if Input.is_action_just_pressed("fire"):
-		fire()
 
 func set_mobile_move_vector(value: Vector2) -> void:
 	mobile_move_vector = value.limit_length(1.0)
