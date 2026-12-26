@@ -2,12 +2,14 @@ extends CharacterBody3D
 
 signal health_changed(value: int)
 signal eliminated(fighter: Node)
+signal respawned(fighter: Node)
 signal ammo_changed(magazine: int, reserve: int, reloading: bool)
 signal weapon_changed(weapon: Dictionary)
 
 const WEAPON_CATALOG = preload("res://scripts/weapon_catalog.gd")
 const SPEED := 8.0
-const MAX_HEALTH := 100
+const MAX_HEALTH := 200
+const RESPAWN_DELAY := 6.0
 const RELOAD_DURATION := 1.6
 var current_health := MAX_HEALTH
 var weapon_list: Array[Dictionary] = []
@@ -17,6 +19,8 @@ var reserve_ammo := 90
 var reload_timer := 0.0
 var is_reloading := false
 var is_eliminated := false
+var respawn_timer := 0.0
+var spawn_position := Vector3.ZERO
 var fire_cooldown := 0.0
 var camera: Camera3D
 var camera_pivot: Node3D
@@ -29,6 +33,7 @@ func _ready() -> void:
 	weapon_list = WEAPON_CATALOG.get_weapons()
 	_equip_weapon(0)
 	_build_character()
+	spawn_position = global_position
 
 func _build_character() -> void:
 	var suit := _material(Color(0.20, 0.24, 0.16), 0.0)
@@ -108,7 +113,13 @@ func _add_box(label: String, pos: Vector3, size: Vector3, mat: Material) -> void
 	node.position = pos
 	add_child(node)
 
+	
 func _physics_process(delta: float) -> void:
+	if is_eliminated:
+		respawn_timer = maxf(0.0, respawn_timer - delta)
+		if respawn_timer <= 0.0:
+			_respawn()
+		return
 	if current_health <= 0:
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
@@ -217,6 +228,7 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(current_health)
 	if current_health == 0 and not is_eliminated:
 		is_eliminated = true
+		respawn_timer = RESPAWN_DELAY
 		mobile_move_vector = Vector2.ZERO
 		velocity = Vector3.ZERO
 		# Keep this node and its camera alive so the arena remains visible after death.
@@ -231,3 +243,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		camera_pivot.rotation.y -= event.relative.x * 0.003
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
+
+func _respawn() -> void:
+	current_health = MAX_HEALTH
+	is_eliminated = false
+	respawn_timer = 0.0
+	global_position = spawn_position
+	velocity = Vector3.ZERO
+	mobile_move_vector = Vector2.ZERO
+	magazine_ammo = int(current_weapon().get("magazine", 30))
+	reserve_ammo = int(current_weapon().get("reserve", 90))
+	is_reloading = false
+	reload_timer = 0.0
+	fire_cooldown = 0.0
+	health_changed.emit(current_health)
+	ammo_changed.emit(magazine_ammo, reserve_ammo, false)
+	respawned.emit(self)
