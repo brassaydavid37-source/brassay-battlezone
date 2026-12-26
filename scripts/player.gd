@@ -3,13 +3,16 @@ extends CharacterBody3D
 signal health_changed(value: int)
 signal eliminated(fighter: Node)
 signal ammo_changed(magazine: int, reserve: int, reloading: bool)
+signal weapon_changed(weapon: Dictionary)
 
+const WEAPON_CATALOG = preload("res://scripts/weapon_catalog.gd")
 const SPEED := 8.0
 const MAX_HEALTH := 100
-const MAGAZINE_SIZE := 30
 const RELOAD_DURATION := 1.6
 var current_health := MAX_HEALTH
-var magazine_ammo := MAGAZINE_SIZE
+var weapon_list: Array[Dictionary] = []
+var current_weapon_index := 0
+var magazine_ammo := 30
 var reserve_ammo := 90
 var reload_timer := 0.0
 var is_reloading := false
@@ -22,6 +25,8 @@ var walk_clock := 0.0
 var mobile_move_vector := Vector2.ZERO
 
 func _ready() -> void:
+	weapon_list = WEAPON_CATALOG.get_weapons()
+	_equip_weapon(0)
 	_build_character()
 
 func _build_character() -> void:
@@ -147,29 +152,53 @@ func fire() -> void:
 		return
 	magazine_ammo -= 1
 	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
-	fire_cooldown = 0.35
+	fire_cooldown = float(current_weapon().get("fire_interval", 0.35))
 	var from := camera.global_position
 	var forward := -camera.global_transform.basis.z
-	var query := PhysicsRayQueryParameters3D.create(from, from + forward * 70.0)
+	var shot_range := float(current_weapon().get("range", 70.0))
+	var query := PhysicsRayQueryParameters3D.create(from, from + forward * shot_range)
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit and hit.collider.has_method("take_damage"):
-		hit.collider.take_damage(25)
+		hit.collider.take_damage(int(current_weapon().get("damage", 25)))
 
 func reload() -> void:
-	if is_reloading or magazine_ammo >= MAGAZINE_SIZE or reserve_ammo <= 0 or current_health <= 0:
+	if is_reloading or magazine_ammo >= int(current_weapon().get("magazine", 30)) or reserve_ammo <= 0 or current_health <= 0:
 		return
 	is_reloading = true
 	reload_timer = RELOAD_DURATION
 	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
 
 func _finish_reload() -> void:
-	var needed := MAGAZINE_SIZE - magazine_ammo
+	var needed := int(current_weapon().get("magazine", 30)) - magazine_ammo
 	var loaded := mini(needed, reserve_ammo)
 	magazine_ammo += loaded
 	reserve_ammo -= loaded
 	is_reloading = false
 	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
+
+func current_weapon() -> Dictionary:
+	if weapon_list.is_empty():
+		return {"name": "Starter Rifle", "class": "Assault Rifle", "damage": 25, "fire_interval": 0.35, "magazine": 30, "reserve": 90, "range": 70.0}
+	return weapon_list[current_weapon_index]
+
+func switch_weapon(step: int) -> void:
+	if weapon_list.is_empty() or is_reloading:
+		return
+	_equip_weapon(posmod(current_weapon_index + step, weapon_list.size()))
+
+func _equip_weapon(index: int) -> void:
+	if weapon_list.is_empty():
+		return
+	current_weapon_index = index
+	var selected := current_weapon()
+	magazine_ammo = int(selected["magazine"])
+	reserve_ammo = int(selected["reserve"])
+	is_reloading = false
+	reload_timer = 0.0
+	fire_cooldown = 0.0
+	weapon_changed.emit(selected)
+	ammo_changed.emit(magazine_ammo, reserve_ammo, false)
 
 func take_damage(amount: int) -> void:
 	if current_health <= 0:
