@@ -90,7 +90,6 @@ func _build_arena() -> void:
 		if i % 2 == 0:
 			_add_box(self, "WoodBrace_%02d" % i, p + Vector3(0, size.y * 0.5 + 0.12, 0), Vector3(size.x * 0.82, 0.18, size.z * 0.9), timber, false)
 
-	# Small abandoned outpost buildings and low perimeter barriers.
 	_add_box(self, "OutpostBuilding", Vector3(-8, 2, -8), Vector3(11, 4, 9), _mat(Color(0.43, 0.40, 0.33)))
 	_add_box(self, "BuildingRoof", Vector3(-8, 4.1, -8), Vector3(11.5, 0.35, 9.5), faded_metal)
 	_add_box(self, "RuinedWallA", Vector3(9, 1.2, 8), Vector3(8, 2.4, 1.0), concrete)
@@ -133,7 +132,6 @@ func _build_arena() -> void:
 	env_node.environment = env
 	add_child(env_node)
 
-
 func _process(_delta: float) -> void:
 	nearby_pickup = null
 	var best_distance := 3.2
@@ -153,7 +151,7 @@ func _process(_delta: float) -> void:
 
 func _spawn_weapon_pickups() -> void:
 	var weapon_data := preload("res://scripts/weapon_catalog.gd").get_weapons()
-	var locations := [Vector3(-31, 0.15, -20), Vector3(29, 0.15, -25), Vector3(-30, 0.15, 25), Vector3(30, 0.15, 27), Vector3(0, 0.15, -39), Vector3(0, 0.15, 39), Vector3(-40, 0.15, 0), Vector3(40, 0.15, 0), Vector3(-15, 0.15, 0), Vector3(15, 0.15, 0), Vector3(-5, 0.15, 24), Vector3(7, 0.15, -24)]
+	var locations := [Vector3(3, 0.15, -4), Vector3(-31, 0.15, -20), Vector3(29, 0.15, -25), Vector3(-30, 0.15, 25), Vector3(30, 0.15, 27), Vector3(0, 0.15, -39), Vector3(0, 0.15, 39), Vector3(-40, 0.15, 0), Vector3(40, 0.15, 0), Vector3(-15, 0.15, 0), Vector3(15, 0.15, 0), Vector3(-5, 0.15, 24), Vector3(7, 0.15, -24)]
 	for i in range(locations.size()):
 		var weapon_index := mini(i * 5, weapon_data.size() - 1)
 		var data: Dictionary = weapon_data[weapon_index]
@@ -255,9 +253,8 @@ func _build_hud() -> void:
 	weapon_label.add_theme_color_override("font_color", Color(0.82, 0.85, 0.78))
 	column.add_child(weapon_label)
 	server_address_input = LineEdit.new()
-	server_address_input.placeholder_text = "SERVER IP / HOSTNAME"
+	server_address_input.placeholder_text = "MATCH SERVER HOST / IP"
 	server_address_input.custom_minimum_size = Vector2(220, 42)
-	server_address_input.text = "127.0.0.1"
 	column.add_child(server_address_input)
 	var connect_button := Button.new()
 	connect_button.text = "JOIN ONLINE MATCH"
@@ -390,9 +387,11 @@ func _spawn_player() -> void:
 	if is_instance_valid(mobile_joystick):
 		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
 
-
 func _join_online_match() -> void:
 	var address := server_address_input.text.strip_edges() if is_instance_valid(server_address_input) else ""
+	if address.is_empty():
+		status_label.text = "ENTER A MATCH SERVER HOST OR IP"
+		return
 	var error := NetworkSession.connect_to_match(address, "Operator")
 	if error != OK:
 		status_label.text = "CONNECTION ERROR: %s" % error_string(error)
@@ -442,10 +441,12 @@ func _on_player_health_changed(value: int) -> void:
 func _on_player_ammo_changed(magazine: int, reserve: int, reloading: bool) -> void:
 	ammo_label.text = "RELOADING..." if reloading else "AMMO: %02d / %03d" % [magazine, reserve]
 
-func _on_fighter_eliminated(_fighter: Node) -> void:
+func _on_fighter_eliminated(fighter: Node) -> void:
 	fighters_left = max(0, fighters_left - 1)
 	_update_hud()
-	if fighters_left <= 1:
+	if fighter == player:
+		status_label.text = "YOU ARE ELIMINATED"
+	elif fighters_left <= 1:
 		status_label.text = "MATCH OVER — YOU WIN!" if is_instance_valid(player) and player.current_health > 0 else "MATCH OVER — ELIMINATED"
 
 func _update_hud() -> void:
