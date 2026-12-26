@@ -11,10 +11,15 @@ var ammo_label: Label
 var weapon_label: Label
 var player: CharacterBody3D
 var mobile_joystick: Control
+var pickup_button: Button
+var pickup_hint: Label
+var weapon_pickups: Array[Node3D] = []
+var nearby_pickup: Node3D
 
 func _ready() -> void:
 	randomize()
 	_build_arena()
+	_spawn_weapon_pickups()
 	_build_hud()
 	_spawn_player()
 	_spawn_bots()
@@ -126,6 +131,101 @@ func _build_arena() -> void:
 	env_node.environment = env
 	add_child(env_node)
 
+
+func _process(_delta: float) -> void:
+	nearby_pickup = null
+	var best_distance := 3.2
+	if is_instance_valid(player):
+		for pickup in weapon_pickups:
+			if not is_instance_valid(pickup):
+				continue
+			var distance := player.global_position.distance_to(pickup.global_position)
+			if distance < best_distance:
+				best_distance = distance
+				nearby_pickup = pickup
+	if is_instance_valid(pickup_button):
+		pickup_button.disabled = not is_instance_valid(nearby_pickup)
+		pickup_button.text = "PICK UP" if is_instance_valid(nearby_pickup) else "NO WEAPON"
+	if is_instance_valid(pickup_hint):
+		pickup_hint.text = "NEARBY: " + str(nearby_pickup.get_meta("weapon_name", "")) if is_instance_valid(nearby_pickup) else "Find a weapon pickup"
+
+func _spawn_weapon_pickups() -> void:
+	var weapon_data := preload("res://scripts/weapon_catalog.gd").get_weapons()
+	var locations := [Vector3(-31, 0.15, -20), Vector3(29, 0.15, -25), Vector3(-30, 0.15, 25), Vector3(30, 0.15, 27), Vector3(0, 0.15, -39), Vector3(0, 0.15, 39), Vector3(-40, 0.15, 0), Vector3(40, 0.15, 0), Vector3(-15, 0.15, 0), Vector3(15, 0.15, 0), Vector3(-5, 0.15, 24), Vector3(7, 0.15, -24)]
+	for i in range(locations.size()):
+		var weapon_index := mini(i * 5, weapon_data.size() - 1)
+		var data: Dictionary = weapon_data[weapon_index]
+		var pickup := Node3D.new()
+		pickup.name = "WeaponPickup_%02d" % i
+		pickup.position = locations[i]
+		pickup.set_meta("weapon_index", weapon_index)
+		pickup.set_meta("weapon_name", data["name"])
+		add_child(pickup)
+		weapon_pickups.append(pickup)
+		var stand := MeshInstance3D.new()
+		var stand_mesh := CylinderMesh.new()
+		stand_mesh.top_radius = 0.62
+		stand_mesh.bottom_radius = 0.72
+		stand_mesh.height = 0.24
+		stand.mesh = stand_mesh
+		stand.material_override = _mat(Color(0.28, 0.27, 0.22), 0.15)
+		pickup.add_child(stand)
+		var metal := _mat(Color(0.14, 0.16, 0.15), 0.35)
+		var polymer := _mat(Color(0.22, 0.19, 0.14))
+		var receiver := MeshInstance3D.new()
+		var receiver_mesh := BoxMesh.new()
+		receiver_mesh.size = Vector3(0.18, 0.16, 0.72)
+		receiver.mesh = receiver_mesh
+		receiver.material_override = metal
+		receiver.position = Vector3(0, 0.58, 0)
+		pickup.add_child(receiver)
+		var barrel := MeshInstance3D.new()
+		var barrel_mesh := CylinderMesh.new()
+		barrel_mesh.top_radius = 0.035
+		barrel_mesh.bottom_radius = 0.045
+		barrel_mesh.height = 0.55 if data["class"] in ["Sniper Rifle", "Anti-Materiel Rifle", "Designated Marksman Rifle"] else 0.32
+		barrel.mesh = barrel_mesh
+		barrel.material_override = metal
+		barrel.rotation_degrees.x = 90
+		barrel.position = Vector3(0, 0.59, -0.52)
+		pickup.add_child(barrel)
+		var stock := MeshInstance3D.new()
+		var stock_mesh := BoxMesh.new()
+		stock_mesh.size = Vector3(0.13, 0.13, 0.3)
+		stock.mesh = stock_mesh
+		stock.material_override = polymer
+		stock.position = Vector3(0, 0.57, 0.48)
+		pickup.add_child(stock)
+		if data["class"] in ["Shotgun", "Pump-Action Shotgun", "Semi-Automatic Shotgun"]:
+			barrel.scale = Vector3(1.65, 1.0, 1.0)
+		elif data["class"] in ["Pistol", "Revolver", "Machine Pistol"]:
+			receiver_mesh.size = Vector3(0.16, 0.14, 0.38)
+			barrel_mesh.height = 0.16
+			barrel.position.z = -0.27
+			stock.visible = false
+		elif data["class"] in ["Grenade Launcher", "Rocket Launcher"]:
+			receiver_mesh.size = Vector3(0.28, 0.22, 0.9)
+			barrel_mesh.height = 0.72
+			barrel_mesh.top_radius = 0.10
+			barrel_mesh.bottom_radius = 0.10
+		var ring := MeshInstance3D.new()
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.58
+		ring_mesh.outer_radius = 0.64
+		ring.mesh = ring_mesh
+		ring.position.y = 0.14
+		ring.material_override = _mat(Color(0.58, 0.48, 0.29), 0.1)
+		pickup.add_child(ring)
+
+func _pickup_nearest_weapon() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(nearby_pickup):
+		return
+	var weapon_index := int(nearby_pickup.get_meta("weapon_index", 0))
+	player.pickup_weapon(weapon_index)
+	weapon_pickups.erase(nearby_pickup)
+	nearby_pickup.queue_free()
+	nearby_pickup = null
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -196,6 +296,29 @@ func _build_hud() -> void:
 	fire_button.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fire_button)
 	fire_button.button_down.connect(_fire_player)
+
+	pickup_hint = Label.new()
+	pickup_hint.anchor_left = 0.5
+	pickup_hint.anchor_right = 0.5
+	pickup_hint.anchor_top = 1.0
+	pickup_hint.anchor_bottom = 1.0
+	pickup_hint.position = Vector2(-110, -170)
+	pickup_hint.custom_minimum_size = Vector2(220, 28)
+	pickup_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pickup_hint.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
+	layer.add_child(pickup_hint)
+	pickup_button = Button.new()
+	pickup_button.text = "NO WEAPON"
+	pickup_button.disabled = true
+	pickup_button.custom_minimum_size = Vector2(130, 58)
+	pickup_button.anchor_left = 1.0
+	pickup_button.anchor_right = 1.0
+	pickup_button.anchor_top = 1.0
+	pickup_button.anchor_bottom = 1.0
+	pickup_button.position = Vector2(-138, -190)
+	pickup_button.add_theme_font_size_override("font_size", 16)
+	layer.add_child(pickup_button)
+	pickup_button.pressed.connect(_pickup_nearest_weapon)
 	_add_mobile_controls(layer)
 	var hint := Label.new()
 	hint.text = "WASD TO MOVE  •  AIM  •  TAP FIRE"
