@@ -151,6 +151,7 @@ func _build_hud() -> void:
 	fire_button.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fire_button)
 	fire_button.button_down.connect(_fire_player)
+	_add_mobile_controls(layer)
 	var hint := Label.new()
 	hint.text = "WASD TO MOVE  •  AIM  •  TAP FIRE"
 	hint.anchor_top = 1.0
@@ -158,6 +159,44 @@ func _build_hud() -> void:
 	hint.position = Vector2(18, -38)
 	hint.add_theme_color_override("font_color", Color(0.93, 0.9, 0.8))
 	layer.add_child(hint)
+
+func _add_mobile_controls(layer: CanvasLayer) -> void:
+	var controls := [
+		{"text": "▲", "action": "move_forward", "pos": Vector2(104, -174)},
+		{"text": "▼", "action": "move_back", "pos": Vector2(104, -58)},
+		{"text": "◀", "action": "move_left", "pos": Vector2(46, -116)},
+		{"text": "▶", "action": "move_right", "pos": Vector2(162, -116)}
+	]
+	for item in controls:
+		var button := Button.new()
+		button.text = item.text
+		button.custom_minimum_size = Vector2(54, 54)
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
+		button.anchor_top = 1.0
+		button.anchor_bottom = 1.0
+		button.position = item.pos
+		button.add_theme_font_size_override("font_size", 22)
+		button.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
+		button.add_theme_stylebox_override("normal", _control_button_style())
+		button.add_theme_stylebox_override("pressed", _control_button_style())
+		layer.add_child(button)
+		button.button_down.connect(_press_mobile_action.bind(item.action))
+		button.button_up.connect(_release_mobile_action.bind(item.action))
+
+func _control_button_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.13, 0.11, 0.78)
+	style.border_color = Color(0.62, 0.58, 0.46, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	return style
+
+func _press_mobile_action(action_name: String) -> void:
+	Input.action_press(action_name)
+
+func _release_mobile_action(action_name: String) -> void:
+	Input.action_release(action_name)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
