@@ -16,15 +16,11 @@ func _ready() -> void:
 	_spawn_bots()
 	_update_hud()
 
-func _mat(color: Color, metallic: float = 0.0, emission: Color = Color.BLACK) -> StandardMaterial3D:
+func _mat(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.metallic = metallic
-	material.roughness = 0.42
-	if emission != Color.BLACK:
-		material.emission_enabled = true
-		material.emission = emission
-		material.emission_energy_multiplier = 1.6
+	material.roughness = 0.88
 	return material
 
 func _add_box(parent: Node3D, label: String, pos: Vector3, size: Vector3, material: Material, collision := true) -> void:
@@ -55,13 +51,13 @@ func _add_box(parent: Node3D, label: String, pos: Vector3, size: Vector3, materi
 
 func _build_arena() -> void:
 	var ground := StaticBody3D.new()
-	ground.name = "ArenaFloor"
+	ground.name = "DustAndGrassGround"
 	add_child(ground)
 	var floor_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(100, 100)
 	floor_mesh.mesh = plane
-	floor_mesh.material_override = _mat(Color(0.105, 0.145, 0.16), 0.25)
+	floor_mesh.material_override = _mat(Color(0.36, 0.32, 0.23))
 	ground.add_child(floor_mesh)
 	var floor_shape := CollisionShape3D.new()
 	var floor_box := BoxShape3D.new()
@@ -70,61 +66,42 @@ func _build_arena() -> void:
 	floor_shape.position.y = -0.25
 	ground.add_child(floor_shape)
 
-	# Industrial cover blocks and cargo containers.
-	var steel := _mat(Color(0.19, 0.25, 0.29), 0.72)
-	var dark := _mat(Color(0.055, 0.08, 0.10), 0.5)
-	var orange := _mat(Color(0.95, 0.31, 0.08), 0.25, Color(0.7, 0.12, 0.015))
-	for i in range(12):
-		var angle := TAU * float(i) / 12.0
-		var radius := randf_range(17.0, 32.0)
-		var size := Vector3(randf_range(3.0, 6.0), randf_range(2.0, 3.8), randf_range(2.5, 5.0))
-		_add_box(self, "Cover_%02d" % i, Vector3(cos(angle) * radius, size.y * 0.5, sin(angle) * radius), size, steel)
-		_add_box(self, "Stripe_%02d" % i, Vector3(cos(angle) * radius, size.y + 0.015, sin(angle) * radius), Vector3(size.x * 0.72, 0.035, 0.12), orange, false)
+	var concrete := _mat(Color(0.39, 0.39, 0.35))
+	var sandbag := _mat(Color(0.48, 0.42, 0.29))
+	var timber := _mat(Color(0.24, 0.17, 0.11))
+	var faded_metal := _mat(Color(0.22, 0.25, 0.23), 0.18)
+	var positions := [Vector3(-24, 1, -12), Vector3(23, 1, -18), Vector3(-18, 1, 22), Vector3(22, 1, 20), Vector3(0, 1, -30), Vector3(0, 1, 30), Vector3(-34, 1, 3), Vector3(34, 1, -3)]
+	for i in range(positions.size()):
+		var p: Vector3 = positions[i]
+		var material: Material = concrete if i % 3 == 0 else (sandbag if i % 3 == 1 else faded_metal)
+		var size := Vector3(randf_range(4.0, 7.0), randf_range(1.4, 2.6), randf_range(2.0, 4.0))
+		_add_box(self, "FieldCover_%02d" % i, p, size, material)
+		if i % 2 == 0:
+			_add_box(self, "WoodBrace_%02d" % i, p + Vector3(0, size.y * 0.5 + 0.12, 0), Vector3(size.x * 0.82, 0.18, size.z * 0.9), timber, false)
 
-	# Central landmark and landing pad.
-	_add_box(self, "CentralPlatform", Vector3(0, 0.25, 0), Vector3(15, 0.5, 15), dark)
-	_add_box(self, "LandingPad", Vector3(0, 0.53, 0), Vector3(10, 0.04, 10), _mat(Color(0.10, 0.24, 0.28), 0.2, Color(0.02, 0.28, 0.35)), false)
-	for i in range(4):
-		var marker := MeshInstance3D.new()
-		var bar := BoxMesh.new()
-		bar.size = Vector3(0.22, 0.06, 7.5)
-		marker.mesh = bar
-		marker.material_override = _mat(Color(0.05, 0.8, 0.95), 0.1, Color(0.02, 0.55, 0.9))
-		marker.position = Vector3(0, 0.58, 0)
-		marker.rotation.y = PI * 0.25 * i
-		add_child(marker)
-
-	# Perimeter walls make the battlefield read as a designed map.
+	# Small abandoned outpost buildings and low perimeter barriers.
+	_add_box(self, "OutpostBuilding", Vector3(-8, 2, -8), Vector3(11, 4, 9), _mat(Color(0.43, 0.40, 0.33)))
+	_add_box(self, "BuildingRoof", Vector3(-8, 4.1, -8), Vector3(11.5, 0.35, 9.5), faded_metal)
+	_add_box(self, "RuinedWallA", Vector3(9, 1.2, 8), Vector3(8, 2.4, 1.0), concrete)
+	_add_box(self, "RuinedWallB", Vector3(13, 1.2, 12), Vector3(1.0, 2.4, 7), concrete)
 	for side in range(4):
-		var wall_pos := Vector3.ZERO
-		var wall_size := Vector3(100, 5, 1.2)
+		var pos := Vector3.ZERO
+		var size := Vector3(100, 2.2, 0.8)
 		if side == 0:
-			wall_pos = Vector3(0, 2.5, -49)
+			pos = Vector3(0, 1.1, -49)
 		elif side == 1:
-			wall_pos = Vector3(0, 2.5, 49)
+			pos = Vector3(0, 1.1, 49)
 		elif side == 2:
-			wall_pos = Vector3(-49, 2.5, 0)
-			wall_size = Vector3(1.2, 5, 100)
+			pos = Vector3(-49, 1.1, 0)
+			size = Vector3(0.8, 2.2, 100)
 		else:
-			wall_pos = Vector3(49, 2.5, 0)
-			wall_size = Vector3(1.2, 5, 100)
-		_add_box(self, "Boundary_%d" % side, wall_pos, wall_size, dark)
-
-	# Light poles and glowing wayfinding beacons.
-	for i in range(8):
-		var a := TAU * float(i) / 8.0
-		var p := Vector3(cos(a) * 42, 3.0, sin(a) * 42)
-		_add_box(self, "BeaconPole_%d" % i, p, Vector3(0.35, 6, 0.35), steel, false)
-		var glow := OmniLight3D.new()
-		glow.position = p + Vector3(0, 2.5, 0)
-		glow.light_color = Color(0.08, 0.62, 1.0)
-		glow.light_energy = 1.2
-		glow.omni_range = 12
-		add_child(glow)
+			pos = Vector3(49, 1.1, 0)
+			size = Vector3(0.8, 2.2, 100)
+		_add_box(self, "LowBoundary_%d" % side, pos, size, sandbag)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.45
+	sun.rotation_degrees = Vector3(-52, -28, 0)
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	add_child(sun)
 	var env_node := WorldEnvironment.new()
@@ -132,15 +109,15 @@ func _build_arena() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.025, 0.055, 0.12)
-	sky_mat.sky_horizon_color = Color(0.20, 0.29, 0.37)
-	sky_mat.ground_bottom_color = Color(0.035, 0.045, 0.06)
-	sky_mat.ground_horizon_color = Color(0.13, 0.17, 0.20)
+	sky_mat.sky_top_color = Color(0.25, 0.42, 0.62)
+	sky_mat.sky_horizon_color = Color(0.72, 0.70, 0.59)
+	sky_mat.ground_bottom_color = Color(0.22, 0.20, 0.15)
+	sky_mat.ground_horizon_color = Color(0.48, 0.43, 0.32)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.48, 0.58, 0.72)
-	env.ambient_light_energy = 0.7
+	env.ambient_light_color = Color(0.72, 0.69, 0.59)
+	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env_node.environment = env
 	add_child(env_node)
@@ -157,13 +134,12 @@ func _build_hud() -> void:
 	panel.add_child(column)
 	status_label = Label.new()
 	status_label.add_theme_font_size_override("font_size", 22)
-	status_label.add_theme_color_override("font_color", Color(0.25, 0.9, 1.0))
+	status_label.add_theme_color_override("font_color", Color(0.93, 0.88, 0.72))
 	column.add_child(status_label)
 	health_label = Label.new()
 	health_label.add_theme_font_size_override("font_size", 19)
 	health_label.add_theme_color_override("font_color", Color.WHITE)
 	column.add_child(health_label)
-
 	var fire_button := Button.new()
 	fire_button.text = "FIRE"
 	fire_button.custom_minimum_size = Vector2(112, 76)
@@ -175,21 +151,20 @@ func _build_hud() -> void:
 	fire_button.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fire_button)
 	fire_button.button_down.connect(_fire_player)
-
 	var hint := Label.new()
-	hint.text = "WASD TO MOVE  •  MOUSE TO AIM  •  TAP FIRE"
+	hint.text = "WASD TO MOVE  •  AIM  •  TAP FIRE"
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
 	hint.position = Vector2(18, -38)
-	hint.add_theme_color_override("font_color", Color(0.7, 0.85, 0.92))
+	hint.add_theme_color_override("font_color", Color(0.93, 0.9, 0.8))
 	layer.add_child(hint)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.015, 0.04, 0.07, 0.86)
-	style.border_color = Color(0.05, 0.65, 0.82, 0.9)
+	style.bg_color = Color(0.10, 0.11, 0.10, 0.9)
+	style.border_color = Color(0.52, 0.46, 0.33, 0.95)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(5)
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	style.content_margin_top = 8
