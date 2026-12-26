@@ -1,46 +1,49 @@
-# BRASSAY STUDIOS: BATTLEZONE
+# BRASSAY BATTLEZONE
 
-A free, open-source Godot 4 starter project for a grounded, realistic 3D battle-royale prototype.
+A mobile-first 3D battle-royale game project built with Godot 4.
 
-## Visual direction
-- Natural outdoor battlefield with dusty ground, grassland tones, concrete cover and an abandoned outpost.
-- Tactical field clothing in muted olive, sand and charcoal colors.
-- Daylight, natural shadows and a realistic military-game presentation.
-- No neon sci-fi arena, glowing armor, holograms or robot-like character styling.
+## Game direction
 
-## Current milestone
-- 3D arena generated at runtime.
-- Third-person player movement and camera.
-- Four simple AI opponents (five combatants total).
-- Basic health, damage, elimination and match state.
-- Data-driven catalogue of 110 fictional weapon variants across 22 broad global weapon classes.
-- Weapon-specific fictional damage, fire interval, magazine size, reserve ammo and range balance values.
-- Mobile weapon previous/next controls, current weapon name/class/rarity HUD, and weapon switching.
-- Twelve physical weapon pickup stations distributed around the battlefield, with distinct low-poly 3D silhouettes for rifles, shotguns, pistols and launcher-style classes.
-- Proximity detection, nearby weapon name prompt, and a mobile PICK UP action that equips the selected catalogue entry.
-- Per-weapon magazine and reserve ammunition with timed reload.
-- On-screen FIRE button, virtual movement joystick and swipe camera aiming foundation.
+- Grounded, realistic battlefield presentation — not a neon or AI-looking game.
+- Android-first controls, with Android and iPhone as target platforms.
+- Five combatants in the current offline prototype: one player and four AI opponents.
+- Third-person movement, aiming, firing, health, reloads and weapon pickups.
+- A fictional game-balance catalogue with 110 weapon variants across 22 broad classes.
+- Free in-game coins for gameplay progression; premium diamonds are planned for cosmetics.
 
-## Important status
-This is an **offline prototype foundation**, not a finished online multiplayer game. Online matchmaking, authoritative multiplayer servers, anti-cheat, account systems, diamond purchases, and production-ready mobile builds are not implemented yet. Do not sell diamonds or promise online play until payment verification and server-side game logic are implemented and tested.
+## Current implementation status
 
-## Run
+The repository currently contains an **offline prototype foundation**. The 3D arena, player controller, mobile joystick, HUD, weapon pickup loop and basic AI opponents are present.
+
+It is **not yet a finished online multiplayer game**. The following are still required:
+1. Real character models, animation sets, weapon models, sound, effects and polished maps.
+2. Mobile performance, touch-layout and device testing.
+3. An authoritative dedicated multiplayer server, replicated player movement, combat validation, matchmaking, reconnect handling and server-side match state.
+4. Secure player accounts, inventory, progression and cloud saves.
+5. Server-verified diamond purchases and cosmetic inventory grants.
+6. Signed Android release builds and an iOS build tested and signed with Apple's required tooling.
+
+Do not advertise live multiplayer or sell diamonds until the server, account and payment systems are implemented and tested.
+
+## Build and test
+
 1. Install the free Godot 4.x editor.
-2. Import this repository as a Godot project (open the folder containing `project.godot`).
-3. Run the main scene.
+2. Import this repository by opening the folder containing `project.godot`.
+3. Run `scenes/main.tscn` to test the current offline prototype.
+
+The repository CI checks that Godot can import and parse the project. It does not publish a browser game or claim to produce signed mobile releases.
 
 ## Controls
-- Keyboard: WASD movement and fire action.
-- Mobile: hold and drag the lower-left virtual joystick to move; drag the right side of the screen to aim; tap FIRE to shoot and RELOAD to refill the magazine.
-- Keyboard: WASD movement, left mouse button fires, and R reloads.
-- Touch controls are an early prototype and still require testing on real Android and iPhone devices.
 
-## Planned progression
-1. Validate and test the local five-combatant prototype.
-2. Add complete mobile movement, aiming and performance testing.
-3. Add detailed character assets, animations, weapons and environment art.
-4. Build online multiplayer with a dedicated authoritative server.
-5. Add accounts, progression, free coins and cosmetics.
-6. Add secure diamond purchases only after payment-provider verification.
+- Keyboard: WASD movement, left mouse button fires, R reloads.
+- Touch: virtual joystick movement, swipe on the right side to aim, and on-screen FIRE / RELOAD buttons.
 
-The project is intended to remain free to develop with Godot. Public online hosting and payment processing may still have operating costs.
+Touch controls still need testing on real Android and iPhone devices.
+
+## Multiplayer architecture
+
+See [MULTIPLAYER_ROADMAP.md](MULTIPLAYER_ROADMAP.md) for the staged plan. A production online battle royale needs an authoritative server; a phone acting as the host is not a reliable public matchmaking service.
+
+## Cost and platform notes
+
+Godot is free to use. GitHub CI can validate the project without purchasing AI credits. Public dedicated-server hosting, payment processing, Google Play distribution and Apple's developer/signing requirements can involve costs. The project must not pretend those services are free or already configured.
