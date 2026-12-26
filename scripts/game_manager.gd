@@ -7,6 +7,7 @@ const JOYSTICK_SCRIPT = preload("res://scripts/mobile_joystick.gd")
 var fighters_left := 5
 var status_label: Label
 var health_label: Label
+var ammo_label: Label
 var player: CharacterBody3D
 var mobile_joystick: Control
 
@@ -142,6 +143,21 @@ func _build_hud() -> void:
 	health_label.add_theme_font_size_override("font_size", 19)
 	health_label.add_theme_color_override("font_color", Color.WHITE)
 	column.add_child(health_label)
+	ammo_label = Label.new()
+	ammo_label.add_theme_font_size_override("font_size", 18)
+	ammo_label.add_theme_color_override("font_color", Color(0.91, 0.84, 0.65))
+	column.add_child(ammo_label)
+	var reload_button := Button.new()
+	reload_button.text = "RELOAD"
+	reload_button.custom_minimum_size = Vector2(112, 58)
+	reload_button.anchor_left = 1.0
+	reload_button.anchor_right = 1.0
+	reload_button.anchor_top = 1.0
+	reload_button.anchor_bottom = 1.0
+	reload_button.position = Vector2(-270, -98)
+	reload_button.add_theme_font_size_override("font_size", 17)
+	layer.add_child(reload_button)
+	reload_button.pressed.connect(_reload_player)
 	var fire_button := Button.new()
 	fire_button.text = "FIRE"
 	fire_button.custom_minimum_size = Vector2(112, 76)
@@ -206,6 +222,7 @@ func _spawn_player() -> void:
 	player.position = Vector3(0, 1, 0)
 	add_child(player)
 	player.health_changed.connect(_on_player_health_changed)
+	player.ammo_changed.connect(_on_player_ammo_changed)
 	player.eliminated.connect(_on_fighter_eliminated)
 	if is_instance_valid(mobile_joystick):
 		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
@@ -221,12 +238,19 @@ func _spawn_bots() -> void:
 		bot.eliminated.connect(_on_fighter_eliminated)
 		bot.target = player
 
+func _reload_player() -> void:
+	if is_instance_valid(player):
+		player.reload()
+
 func _fire_player() -> void:
 	if is_instance_valid(player):
 		player.fire()
 
 func _on_player_health_changed(value: int) -> void:
 	health_label.text = "HEALTH: %d" % value
+
+func _on_player_ammo_changed(magazine: int, reserve: int, reloading: bool) -> void:
+	ammo_label.text = "RELOADING..." if reloading else "AMMO: %02d / %03d" % [magazine, reserve]
 
 func _on_fighter_eliminated(_fighter: Node) -> void:
 	fighters_left = max(0, fighters_left - 1)
@@ -238,3 +262,4 @@ func _update_hud() -> void:
 	status_label.text = "BRASSAY BATTLEZONE  •  ALIVE: %d / 5" % fighters_left
 	if is_instance_valid(player):
 		health_label.text = "HEALTH: %d" % player.current_health
+		ammo_label.text = "AMMO: %02d / %03d" % [player.magazine_ammo, player.reserve_ammo]
