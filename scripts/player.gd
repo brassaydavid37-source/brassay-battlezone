@@ -16,6 +16,7 @@ var magazine_ammo := 30
 var reserve_ammo := 90
 var reload_timer := 0.0
 var is_reloading := false
+var is_eliminated := false
 var fire_cooldown := 0.0
 var camera: Camera3D
 var camera_pivot: Node3D
@@ -72,7 +73,6 @@ func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> S
 	m.albedo_color = color
 	m.metallic = metal
 	m.roughness = 0.82
-
 	return m
 
 func _add_capsule(label: String, pos: Vector3, height: float, radius: float, mat: Material) -> MeshInstance3D:
@@ -215,11 +215,16 @@ func take_damage(amount: int) -> void:
 		return
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health)
-	if current_health == 0:
+	if current_health == 0 and not is_eliminated:
+		is_eliminated = true
+		mobile_move_vector = Vector2.ZERO
+		velocity = Vector3.ZERO
+		# Keep this node and its camera alive so the arena remains visible after death.
 		eliminated.emit(self)
-		queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_eliminated:
+		return
 	if event is InputEventScreenDrag and event.position.x >= get_viewport().get_visible_rect().size.x * 0.38:
 		camera_pivot.rotation.y -= event.relative.x * 0.004
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
