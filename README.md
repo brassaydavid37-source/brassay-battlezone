@@ -13,7 +13,10 @@ A free, open-source Godot 4 starter project for a grounded, realistic 3D battle-
 - Third-person player movement and camera.
 - Four simple AI opponents (five combatants total).
 - Basic health, damage, elimination and match state.
-- 30-round magazine, reserve ammunition, timed reload and mobile reload button.
+- Data-driven catalogue of 110 fictional weapon variants across 22 broad global weapon classes.
+- Weapon-specific fictional damage, fire interval, magazine size, reserve ammo and range balance values.
+- Mobile weapon previous/next controls, current weapon name/class/rarity HUD, and weapon switching.
+- Per-weapon magazine and reserve ammunition with timed reload.
 - On-screen FIRE button, virtual movement joystick and swipe camera aiming foundation.
 
 ## Important status
