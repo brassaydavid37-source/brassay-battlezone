@@ -8,6 +8,7 @@ var fighters_left := 5
 var status_label: Label
 var health_label: Label
 var ammo_label: Label
+var weapon_label: Label
 var player: CharacterBody3D
 var mobile_joystick: Control
 
@@ -147,6 +148,10 @@ func _build_hud() -> void:
 	ammo_label.add_theme_font_size_override("font_size", 18)
 	ammo_label.add_theme_color_override("font_color", Color(0.91, 0.84, 0.65))
 	column.add_child(ammo_label)
+	weapon_label = Label.new()
+	weapon_label.add_theme_font_size_override("font_size", 16)
+	weapon_label.add_theme_color_override("font_color", Color(0.82, 0.85, 0.78))
+	column.add_child(weapon_label)
 	var reload_button := Button.new()
 	reload_button.text = "RELOAD"
 	reload_button.custom_minimum_size = Vector2(112, 58)
@@ -158,6 +163,28 @@ func _build_hud() -> void:
 	reload_button.add_theme_font_size_override("font_size", 17)
 	layer.add_child(reload_button)
 	reload_button.pressed.connect(_reload_player)
+	var previous_button := Button.new()
+	previous_button.text = "WEAPON -"
+	previous_button.custom_minimum_size = Vector2(105, 58)
+	previous_button.anchor_left = 1.0
+	previous_button.anchor_right = 1.0
+	previous_button.anchor_top = 1.0
+	previous_button.anchor_bottom = 1.0
+	previous_button.position = Vector2(-380, -98)
+	previous_button.add_theme_font_size_override("font_size", 14)
+	layer.add_child(previous_button)
+	previous_button.pressed.connect(_previous_weapon)
+	var next_button := Button.new()
+	next_button.text = "WEAPON +"
+	next_button.custom_minimum_size = Vector2(105, 58)
+	next_button.anchor_left = 1.0
+	next_button.anchor_right = 1.0
+	next_button.anchor_top = 1.0
+	next_button.anchor_bottom = 1.0
+	next_button.position = Vector2(-490, -98)
+	next_button.add_theme_font_size_override("font_size", 14)
+	layer.add_child(next_button)
+	next_button.pressed.connect(_next_weapon)
 	var fire_button := Button.new()
 	fire_button.text = "FIRE"
 	fire_button.custom_minimum_size = Vector2(112, 76)
@@ -223,6 +250,7 @@ func _spawn_player() -> void:
 	add_child(player)
 	player.health_changed.connect(_on_player_health_changed)
 	player.ammo_changed.connect(_on_player_ammo_changed)
+	player.weapon_changed.connect(_on_player_weapon_changed)
 	player.eliminated.connect(_on_fighter_eliminated)
 	if is_instance_valid(mobile_joystick):
 		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
@@ -237,6 +265,17 @@ func _spawn_bots() -> void:
 		add_child(bot)
 		bot.eliminated.connect(_on_fighter_eliminated)
 		bot.target = player
+
+func _previous_weapon() -> void:
+	if is_instance_valid(player):
+		player.switch_weapon(-1)
+
+func _next_weapon() -> void:
+	if is_instance_valid(player):
+		player.switch_weapon(1)
+
+func _on_player_weapon_changed(weapon: Dictionary) -> void:
+	weapon_label.text = "%s  •  %s  •  %s" % [weapon.get("name", "Weapon"), weapon.get("class", ""), weapon.get("rarity", "")]
 
 func _reload_player() -> void:
 	if is_instance_valid(player):
