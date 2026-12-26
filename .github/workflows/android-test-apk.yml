@@ -74,9 +74,14 @@ jobs:
           set -euo pipefail
           mkdir -p build
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/brassay-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/brassay-debug.keystore" \
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
+          # Write the generated debug keystore into the Godot export preset.
+          # This avoids Godot 4.3 treating blank preset keystore fields as export errors.
+          sed -i \
+            -e "s|^keystore/debug=\"\"|keystore/debug=\"$RUNNER_TEMP/brassay-debug.keystore\"|" \
+            -e 's|^keystore/debug_user=""|keystore/debug_user="androiddebugkey"|' \
+            -e 's|^keystore/debug_password=""|keystore/debug_password="android"|' \
+            export_presets.cfg
+          grep -E '^keystore/debug(_user|_password)?=' export_presets.cfg
           godot --headless --verbose --path . --export-debug "Android" build/BRASSAY_BATTLEZONE-debug.apk
 
       - name: Verify APK
