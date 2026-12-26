@@ -4,7 +4,7 @@ signal eliminated(fighter: Node)
 
 var current_health := 100
 var target: Node3D
-var attack_timer := 5.0
+var attack_timer := 8.0
 var wander_timer := 0.0
 var wander_direction := Vector3.ZERO
 
@@ -76,10 +76,10 @@ func _physics_process(delta: float) -> void:
 		direction.y = 0
 		if direction.length() > 0.1:
 			direction = direction.normalized()
-		if global_position.distance_to(target.global_position) < 12.0 and attack_timer <= 0.0:
-			attack_timer = 1.4
+		if global_position.distance_to(target.global_position) < 10.0 and attack_timer <= 0.0:
+			attack_timer = 3.0
 			if target.has_method("take_damage"):
-				target.take_damage(6)
+				target.take_damage(4)
 	else:
 		if wander_timer <= 0.0:
 			wander_timer = randf_range(1.5, 4.0)
