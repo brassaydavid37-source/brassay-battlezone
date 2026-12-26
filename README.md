@@ -1,4 +1,4 @@
-# BRASSAY BATTLEZONE
+# BATTLEZONE
 
 A mobile-first 3D battle-royale game project built with Godot 4.
 
