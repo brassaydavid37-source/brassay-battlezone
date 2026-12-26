@@ -63,7 +63,7 @@ func _build_character() -> void:
 	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 2.8, 6.5)
-	camera.rotation_degrees.x = -17
+	camera.rotation_degrees.x = 25
 	camera.current = true
 	camera.fov = 75
 	camera_pivot.add_child(camera)
