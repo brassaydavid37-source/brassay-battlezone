@@ -1,10 +1,10 @@
-; BRASSAY STUDIOS: BATTLEZONE
+; BATTLEZONE
 ; Godot 4.x project configuration
 
 config_version=5
 
 [application]
-config/name="BRASSAY STUDIOS: BATTLEZONE"
+config/name="BATTLEZONE"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 config/description="Mobile-first 3D battle royale prototype"
