@@ -13,9 +13,9 @@ func _ready() -> void:
 	_build_character()
 
 func _build_character() -> void:
-	var suit := _material(Color(0.07, 0.25, 0.34), 0.55)
-	var armor := _material(Color(0.12, 0.58, 0.68), 0.35, Color(0.02, 0.3, 0.4))
-	var visor := _material(Color(0.015, 0.08, 0.12), 0.8, Color(0.02, 0.45, 0.7))
+	var suit := _material(Color(0.20, 0.24, 0.16), 0.0)
+	var armor := _material(Color(0.38, 0.36, 0.27), 0.05)
+	var visor := _material(Color(0.10, 0.12, 0.11), 0.05)
 	_add_capsule("Torso", Vector3(0, 1.05, 0), 0.72, 0.48, suit)
 	_add_sphere("Head", Vector3(0, 1.78, 0), 0.27, armor)
 	_add_box("ChestArmor", Vector3(0, 1.18, -0.22), Vector3(0.55, 0.42, 0.12), armor)
@@ -47,11 +47,8 @@ func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> S
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.metallic = metal
-	m.roughness = 0.38
-	if glow != Color.BLACK:
-		m.emission_enabled = true
-		m.emission = glow
-		m.emission_energy_multiplier = 1.5
+	m.roughness = 0.82
+
 	return m
 
 func _add_capsule(label: String, pos: Vector3, height: float, radius: float, mat: Material) -> void:
