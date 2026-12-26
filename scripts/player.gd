@@ -116,6 +116,8 @@ func _add_box(label: String, pos: Vector3, size: Vector3, mat: Material) -> void
 	
 func _physics_process(delta: float) -> void:
 	if is_eliminated:
+		if NetworkSession.connected:
+			return
 		respawn_timer = maxf(0.0, respawn_timer - delta)
 		if respawn_timer <= 0.0:
 			_respawn()
@@ -132,6 +134,8 @@ func _physics_process(delta: float) -> void:
 	var input_vector := mobile_move_vector if mobile_move_vector.length() > 0.08 else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if NetworkSession.connected:
 		NetworkSession.send_movement(input_vector)
+		velocity = Vector3.ZERO
+		return
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 0.1:
 		direction = direction.normalized()
@@ -167,7 +171,7 @@ func fire() -> void:
 	ammo_changed.emit(magazine_ammo, reserve_ammo, is_reloading)
 	fire_cooldown = float(current_weapon().get("fire_interval", 0.35))
 	if NetworkSession.connected:
-		NetworkSession.request_fire()
+		NetworkSession.request_fire(-camera.global_transform.basis.z)
 		return
 	var from := camera.global_position
 	var forward := -camera.global_transform.basis.z
@@ -243,6 +247,32 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		camera_pivot.rotation.y -= event.relative.x * 0.003
 		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-35.0), deg_to_rad(20.0))
+
+func apply_network_state(server_position: Vector3, server_health: int, server_alive: bool) -> void:
+	global_position = server_position
+	velocity = Vector3.ZERO
+	if not server_alive:
+		if not is_eliminated:
+			current_health = 0
+			health_changed.emit(current_health)
+			is_eliminated = true
+			mobile_move_vector = Vector2.ZERO
+			eliminated.emit(self)
+		return
+	if is_eliminated:
+		current_health = server_health
+		is_eliminated = false
+		respawn_timer = 0.0
+		magazine_ammo = int(current_weapon().get("magazine", 30))
+		reserve_ammo = int(current_weapon().get("reserve", 90))
+		is_reloading = false
+		reload_timer = 0.0
+		fire_cooldown = 0.0
+		ammo_changed.emit(magazine_ammo, reserve_ammo, false)
+		respawned.emit(self)
+	elif current_health != server_health:
+		current_health = server_health
+	health_changed.emit(current_health)
 
 func _respawn() -> void:
 	current_health = MAX_HEALTH
