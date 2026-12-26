@@ -2,11 +2,13 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const BOT_SCRIPT = preload("res://scripts/bot.gd")
+const JOYSTICK_SCRIPT = preload("res://scripts/mobile_joystick.gd")
 
 var fighters_left := 5
 var status_label: Label
 var health_label: Label
 var player: CharacterBody3D
+var mobile_joystick: Control
 
 func _ready() -> void:
 	randomize()
@@ -161,28 +163,15 @@ func _build_hud() -> void:
 	layer.add_child(hint)
 
 func _add_mobile_controls(layer: CanvasLayer) -> void:
-	var controls := [
-		{"text": "▲", "action": "move_forward", "pos": Vector2(104, -174)},
-		{"text": "▼", "action": "move_back", "pos": Vector2(104, -58)},
-		{"text": "◀", "action": "move_left", "pos": Vector2(46, -116)},
-		{"text": "▶", "action": "move_right", "pos": Vector2(162, -116)}
-	]
-	for item in controls:
-		var button := Button.new()
-		button.text = item.text
-		button.custom_minimum_size = Vector2(54, 54)
-		button.anchor_left = 0.0
-		button.anchor_right = 0.0
-		button.anchor_top = 1.0
-		button.anchor_bottom = 1.0
-		button.position = item.pos
-		button.add_theme_font_size_override("font_size", 22)
-		button.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
-		button.add_theme_stylebox_override("normal", _control_button_style())
-		button.add_theme_stylebox_override("pressed", _control_button_style())
-		layer.add_child(button)
-		button.button_down.connect(_press_mobile_action.bind(item.action))
-		button.button_up.connect(_release_mobile_action.bind(item.action))
+	mobile_joystick = Control.new()
+	mobile_joystick.name = "MovementJoystick"
+	mobile_joystick.set_script(JOYSTICK_SCRIPT)
+	mobile_joystick.anchor_left = 0.0
+	mobile_joystick.anchor_right = 0.0
+	mobile_joystick.anchor_top = 1.0
+	mobile_joystick.anchor_bottom = 1.0
+	mobile_joystick.position = Vector2(22, -190)
+	layer.add_child(mobile_joystick)
 
 func _control_button_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -218,6 +207,8 @@ func _spawn_player() -> void:
 	add_child(player)
 	player.health_changed.connect(_on_player_health_changed)
 	player.eliminated.connect(_on_fighter_eliminated)
+	if is_instance_valid(mobile_joystick):
+		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
 
 func _spawn_bots() -> void:
 	var spots := [Vector3(12, 1, 10), Vector3(-14, 1, 8), Vector3(10, 1, -16), Vector3(-18, 1, -12)]
