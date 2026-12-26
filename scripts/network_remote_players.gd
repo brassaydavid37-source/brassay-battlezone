@@ -20,6 +20,10 @@ func _process(delta: float) -> void:
 
 func _on_snapshot(snapshot: Dictionary) -> void:
 	var local_id := str(multiplayer.get_unique_id())
+	var local_player := get_parent().get_node_or_null("Player")
+	if is_instance_valid(local_player) and local_player.has_method("apply_network_state") and snapshot.has(local_id):
+		var local_data: Dictionary = snapshot[local_id]
+		local_player.apply_network_state(local_data.get("position", Vector3.ZERO), int(local_data.get("health", 100)), bool(local_data.get("alive", true)))
 	var seen: Dictionary = {}
 	for key in snapshot:
 		if key == local_id:
