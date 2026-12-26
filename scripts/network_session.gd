@@ -88,7 +88,7 @@ func send_movement(direction: Vector2) -> void:
 
 func request_fire(aim_direction: Vector3) -> void:
 	if connected:
-		rpc_id(1, "request_fire")
+		rpc_id(1, "request_fire", aim_direction)
 
 func _on_peer_connected(id: int) -> void:
 	print("Peer connected: ", id)
