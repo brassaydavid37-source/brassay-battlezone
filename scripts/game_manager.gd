@@ -384,6 +384,7 @@ func _spawn_player() -> void:
 	player.ammo_changed.connect(_on_player_ammo_changed)
 	player.weapon_changed.connect(_on_player_weapon_changed)
 	player.eliminated.connect(_on_fighter_eliminated)
+	player.respawned.connect(_on_player_respawned)
 	if is_instance_valid(mobile_joystick):
 		mobile_joystick.vector_changed.connect(player.set_mobile_move_vector)
 
@@ -441,11 +442,17 @@ func _on_player_health_changed(value: int) -> void:
 func _on_player_ammo_changed(magazine: int, reserve: int, reloading: bool) -> void:
 	ammo_label.text = "RELOADING..." if reloading else "AMMO: %02d / %03d" % [magazine, reserve]
 
+
+func _on_player_respawned(_fighter: Node) -> void:
+	status_label.text = "REVIVED — BACK IN THE FIGHT!"
+	_update_hud()
+
 func _on_fighter_eliminated(fighter: Node) -> void:
-	fighters_left = max(0, fighters_left - 1)
+	if fighter != player:
+		fighters_left = max(1, fighters_left - 1)
 	_update_hud()
 	if fighter == player:
-		status_label.text = "YOU ARE ELIMINATED"
+		status_label.text = "ELIMINATED — REVIVING IN 6 SECONDS"
 	elif fighters_left <= 1:
 		status_label.text = "MATCH OVER — YOU WIN!" if is_instance_valid(player) and player.current_health > 0 else "MATCH OVER — ELIMINATED"
 
