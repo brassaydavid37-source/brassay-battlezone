@@ -9,14 +9,14 @@ var wander_timer := 0.0
 var wander_direction := Vector3.ZERO
 
 func _ready() -> void:
-	var palette := [Color(0.72, 0.19, 0.12), Color(0.82, 0.48, 0.08), Color(0.38, 0.25, 0.68), Color(0.18, 0.48, 0.28)]
+	var palette := [Color(0.34, 0.37, 0.25), Color(0.42, 0.34, 0.23), Color(0.24, 0.27, 0.25), Color(0.39, 0.39, 0.32)]
 	var accent := palette[randi() % palette.size()]
 	var suit := _material(accent.darkened(0.35))
-	var armor := _material(accent, 0.35, accent * 0.25)
+	var armor := _material(accent, 0.05)
 	_add_capsule(Vector3(0, 1.05, 0), 0.72, 0.48, suit)
 	_add_sphere(Vector3(0, 1.78, 0), 0.27, armor)
 	_add_box(Vector3(0, 1.18, -0.22), Vector3(0.55, 0.42, 0.12), armor)
-	_add_box(Vector3(0, 1.82, -0.235), Vector3(0.34, 0.12, 0.08), _material(Color(0.015, 0.06, 0.08), 0.8, Color(0.1, 0.3, 0.9)))
+	_add_box(Vector3(0, 1.82, -0.235), Vector3(0.34, 0.12, 0.08), _material(Color(0.09, 0.10, 0.09), 0.05))
 	_add_capsule(Vector3(-0.42, 1.05, 0), 0.62, 0.14, suit)
 	_add_capsule(Vector3(0.42, 1.05, 0), 0.62, 0.14, suit)
 	_add_capsule(Vector3(-0.17, 0.38, 0), 0.76, 0.17, suit)
@@ -33,11 +33,8 @@ func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> S
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.metallic = metal
-	m.roughness = 0.4
-	if glow != Color.BLACK:
-		m.emission_enabled = true
-		m.emission = glow
-		m.emission_energy_multiplier = 1.4
+	m.roughness = 0.82
+
 	return m
 
 func _add_capsule(pos: Vector3, height: float, radius: float, mat: Material) -> void:
