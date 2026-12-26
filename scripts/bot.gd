@@ -4,7 +4,7 @@ signal eliminated(fighter: Node)
 
 var current_health := 100
 var target: Node3D
-var attack_timer := 0.0
+var attack_timer := 5.0
 var wander_timer := 0.0
 var wander_direction := Vector3.ZERO
 
@@ -34,7 +34,6 @@ func _material(color: Color, metal: float = 0.0, glow: Color = Color.BLACK) -> S
 	m.albedo_color = color
 	m.metallic = metal
 	m.roughness = 0.82
-
 	return m
 
 func _add_capsule(pos: Vector3, height: float, radius: float, mat: Material) -> void:
@@ -77,10 +76,10 @@ func _physics_process(delta: float) -> void:
 		direction.y = 0
 		if direction.length() > 0.1:
 			direction = direction.normalized()
-		if global_position.distance_to(target.global_position) < 18.0 and attack_timer <= 0.0:
-			attack_timer = 1.1
+		if global_position.distance_to(target.global_position) < 12.0 and attack_timer <= 0.0:
+			attack_timer = 1.4
 			if target.has_method("take_damage"):
-				target.take_damage(8)
+				target.take_damage(6)
 	else:
 		if wander_timer <= 0.0:
 			wander_timer = randf_range(1.5, 4.0)
