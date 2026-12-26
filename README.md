@@ -31,7 +31,7 @@ Do not advertise live multiplayer or sell diamonds until the server, account and
 2. Import this repository by opening the folder containing `project.godot`.
 3. Run `scenes/main.tscn` to test the current offline prototype.
 
-The repository CI checks that Godot can import and parse the project. It does not publish a browser game or claim to produce signed mobile releases.
+The repository CI checks that Godot can import and parse the project. A dedicated ENet server scene is included as an early multiplayer foundation; it is not yet a production service or a completed playable network match. No browser game is published and no signed mobile release is produced.
 
 ## Controls
 
