@@ -47,3 +47,6 @@ reload={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":82)]
 }
+
+[autoload]
+NetworkSession="*res://scripts/network_session.gd"
