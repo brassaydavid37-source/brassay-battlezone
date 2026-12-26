@@ -16,11 +16,12 @@ A realistic third-person battle royale for Android and iPhone. The current five-
 ## Delivery stages
 
 1. **Offline prototype validation** — keep the current five-combatant match playable in the Godot editor and correct runtime errors.
-2. **Mobile controls and performance** — adaptive touch HUD, aim sensitivity, quality settings, device testing and Android export.
-3. **Multiplayer vertical slice** — dedicated server build, authenticated sessions, replicated movement, server-authoritative combat and a small private test match.
-4. **Production services** — matchmaking, player profiles, persistence, moderation, telemetry, reconnects and abuse prevention.
-5. **Progression and monetization** — free coins earned through play; cosmetic skins bought with diamonds. Skin rarity must not create unfair pay-to-win power advantages.
-6. **Release** — signed Android package and iOS archive, store compliance, privacy disclosures, crash monitoring and staged rollout.
+2. **Dedicated server foundation (started)** — ENet server scene, five-player cap, server-owned player positions/health, movement-input validation, fire-rate limit and server snapshots. This is a prototype foundation only; it still needs testing, authentication, robust hit validation and deployment.
+3. **Mobile controls and performance** — adaptive touch HUD, aim sensitivity, quality settings, device testing and Android export.
+4. **Multiplayer vertical slice** — dedicated server build, authenticated sessions, replicated movement, server-authoritative combat and a small private test match.
+5. **Production services** — matchmaking, player profiles, persistence, moderation, telemetry, reconnects and abuse prevention.
+6. **Progression and monetization** — free coins earned through play; cosmetic skins bought with diamonds. Skin rarity must not create unfair pay-to-win power advantages.
+7. **Release** — signed Android package and iOS archive, store compliance, privacy disclosures, crash monitoring and staged rollout.
 
 ## Important limitations
 
